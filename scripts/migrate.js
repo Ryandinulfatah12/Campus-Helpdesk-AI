@@ -11,28 +11,14 @@ const SCRIPTS_DIR = path.join(__dirname);
 const MIGRATION_TABLE = "migrations";
 
 async function main() {
-  // Build connection string from DATABASE_URL or individual PG_* env vars
-  const buildDatabaseUrl = () => {
-    if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-    const user = process.env.PGUSER;
-    const pass = process.env.PGPASSWORD;
-    const host = process.env.PGHOST || "localhost";
-    const port = process.env.PGPORT || "5432";
-    const db = process.env.PGDATABASE || "helpdesk";
-    if (!user || !pass) return null;
-    return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(
-      pass
-    )}@${host}:${port}/${db}`;
-  };
-
-  const databaseUrl = buildDatabaseUrl();
-  if (!databaseUrl) {
-    console.error(
-      "DATABASE_URL or PGUSER/PGPASSWORD must be set in environment"
-    );
-    process.exit(1);
-  }
-
+  // Use shared helper to build DB URL
+  const { getDatabaseUrlOrThrow } = require(path.join(
+    __dirname,
+    "..",
+    "lib",
+    "buildDatabaseUrl"
+  ));
+  const databaseUrl = getDatabaseUrlOrThrow();
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
 

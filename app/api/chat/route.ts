@@ -1,4 +1,6 @@
-import { generateText } from "ai";
+// AI generation is temporarily disabled. To re-enable, restore the import below and
+// the call in generateResponse.
+// import { generateText } from "ai";
 import { type NextRequest, NextResponse } from "next/server";
 
 interface ChatRequest {
@@ -75,15 +77,14 @@ Berikan jawaban yang jelas, singkat, dan berguna dalam Bahasa Indonesia.
 Jika Anda tidak tahu jawabannya, sarankan untuk menghubungi kantor terkait.`;
 
   try {
-    const { text } = await generateText({
-      model: "openai/gpt-4o-mini",
-      system: systemPrompt,
-      prompt: message,
-      temperature: 0.7,
-      maxTokens: 500,
-    });
+    // generateText is disabled — return a deterministic fallback response.
+    // This keeps the chat endpoint functional while AI is turned off.
+    const fallback =
+      `Fitur AI saat ini dinonaktifkan. Kategori pertanyaan: ${category}.\n\n` +
+      `Pertanyaan: "${message}"\n\n` +
+      `Saran: Coba cek bagian ${category} di portal kampus atau hubungi layanan terkait.`;
 
-    return text;
+    return fallback;
   } catch (error) {
     console.error("Error generating response:", error);
     return "Maaf, terjadi kesalahan saat memproses pertanyaan Anda. Silakan coba lagi.";
